@@ -1,37 +1,37 @@
+import json
+import os
+# pyrefly: ignore[missing-import]
 from openai import OpenAI
 
-# Initialize OpenAI client
-client = OpenAI()
+# Initialize DeepSeek client via OpenAI-compatible SDK (uses DEEPSEEK_API_KEY from environment)
+client = OpenAI(
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+    base_url="https://api.deepseek.com",
+)
 
 def analyze_sentiment(review):
     """
     Analyze the sentiment of a movie review using structured output.
     Returns a dictionary with 'thought' and 'sentiment' keys.
     """
-    # TODO: Create a prompt that:
-    # 1. Asks for sentiment analysis
-    # 2. Specifies the required output format
-    #       thought: [analysis]
-    #       sentiment: [positive/negative]
-    # 3. Includes the review text
-    prompt = """
-    # TODO: Add your prompt here
-    """
+    prompt = f"""Analyze the sentiment of the following movie review.
+    Return a JSON object with exactly two keys:
+    - "thought": a brief analysis of the review's sentiment
+    - "sentiment": either "positive" or "negative"
+
+    Review: {review}"""
 
     response = client.chat.completions.create(
-        model="gpt-4o-mini-2024-07-18",
+        model="deepseek-chat",
         messages=[{"role": "user", "content": prompt}],
-        temperature=0.7
+        temperature=0.7,
+        response_format={"type": "json_object"},
     )
 
-    content = response.choices[0].message.content
-    # TODO: Parse the response to extract thought and sentiment
-    # The response should be in the format:
-    # thought: [analysis]
-    # sentiment: [positive/negative]
+    data = json.loads(response.choices[0].message.content)
     result = {
-        "thought": "",  # TODO: Extract thought
-        "sentiment": ""  # TODO: Extract sentiment
+        "thought": str(data.get("thought", "")).strip(),
+        "sentiment": str(data.get("sentiment", "")).strip().lower()
     }
     
     return result

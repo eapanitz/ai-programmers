@@ -3,8 +3,11 @@ import os
 from openai import OpenAI
 from langsmith.evaluation import evaluate
 
-# Initialize the OpenAI client
-client = OpenAI()
+# Initialize the DeepSeek client via OpenAI-compatible SDK (uses DEEPSEEK_API_KEY from environment)
+client = OpenAI(
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+    base_url="https://api.deepseek.com",
+)
 
 # Dataset name in LangSmith (already uploaded)
 dataset_name = "news_dataset_class"
@@ -25,11 +28,12 @@ def make_call_to_llm(input):
         {"role": "user", "content": user_content}
     ]
     
-    # Call the OpenAI API
+    # Call the DeepSeek API
     response = client.chat.completions.create(
-        model="gpt-4o-mini-2024-07-18",
+        model="deepseek-chat",
         messages=messages,
-        temperature=0
+        temperature=0,
+        response_format={"type": "json_object"},
     )
     
     # Extract the output from the response
@@ -42,10 +46,12 @@ def make_call_to_llm(input):
 def perform_eval(llm_result, dataset_item):
     try:
         # Parse the model's output
-        llm_output = json.loads(llm_result.outputs['output'])
+        raw_llm = llm_result.outputs['output']
+        llm_output = raw_llm if isinstance(raw_llm, dict) else json.loads(raw_llm)
         
         # Parse the expected output
-        expected_output = json.loads(dataset_item.outputs['output'])
+        raw_expected = dataset_item.outputs['output']
+        expected_output = raw_expected if isinstance(raw_expected, dict) else json.loads(raw_expected)
         
         # Extract score from response
         # For a simpler implementation, let's manually calculate the score
@@ -59,7 +65,10 @@ def perform_eval(llm_result, dataset_item):
         return {"score": 0.0}
 
 # Evaluate the target task
-# TODO: Implement the evaluate function to run the evaluation
-# See https://docs.smith.langchain.com/evaluation for reference and examples
-# This should evaluate make_call_to_llm against the dataset_name using perform_eval
-# and create an experiment with the prefix "news_extraction_homework"
+if __name__ == "__main__":
+    experiment_results = evaluate(
+        make_call_to_llm,
+        data=dataset_name,
+        evaluators=[perform_eval],
+        experiment_prefix="news_extraction_homework",
+    )
