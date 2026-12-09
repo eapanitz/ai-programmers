@@ -1,6 +1,8 @@
-from openai import OpenAI
+from google import genai
 import faiss
-import numpy 
+import numpy
+
+client = genai.Client()
 
 # Example documents about movies
 texts = [
@@ -10,14 +12,11 @@ texts = [
 ]
 
 def get_embedding(text):
-    # TODO: Implement the OpenAI embedding functionality
-    # Documentation: https://platform.openai.com/docs/guides/embeddings
-    # 1. Create an OpenAI client
-    # 2. Make an API call to generate embeddings using the text-embedding-3-small model
-    # 3. Return the embedding vector from the response
-    
-    # Placeholder for the actual implementation
-    return [0] * 1536  # Placeholder with the expected dimension
+    response = client.models.embed_content(
+        model="gemini-embedding-001",
+        contents=text,
+    )
+    return response.embeddings[0].values
 
 embeddings = []
 for text in texts:
