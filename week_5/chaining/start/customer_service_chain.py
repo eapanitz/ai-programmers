@@ -14,11 +14,14 @@ Requirements:
 """
 
 import os
-from typing import Dict, List, Optional
-import openai
+from typing import Dict, List
+from openai import OpenAI
 
-# Configure your OpenAI API key (in a real app, use environment variables)
-# openai.api_key = os.environ.get("OPENAI_API_KEY")
+# Initialize DeepSeek client via OpenAI-compatible SDK (uses DEEPSEEK_API_KEY from environment)
+client = OpenAI(
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+    base_url="https://api.deepseek.com",
+)
 
 class CustomerServiceChain:
     """
@@ -39,8 +42,8 @@ class CustomerServiceChain:
         Returns:
             A title summarizing the conversation topic
         """
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini-2024-07-18",
+        response = client.chat.completions.create(
+            model="deepseek-chat",
             messages=[
                 {"role": "system", "content": "You are a customer service assistant. Create a short, descriptive title (max 5 words) for this customer inquiry."},
                 {"role": "user", "content": customer_question}
@@ -58,8 +61,8 @@ class CustomerServiceChain:
         Returns:
             A dictionary containing analysis components
         """
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini-2024-07-18",
+        response = client.chat.completions.create(
+            model="deepseek-chat",
             messages=[
                 {"role": "system", "content": """Analyze the customer's question and provide:
                 1. Main topic
@@ -82,8 +85,8 @@ class CustomerServiceChain:
         Returns:
             A strategy for crafting the response
         """
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini-2024-07-18",
+        response = client.chat.completions.create(
+            model="deepseek-chat",
             messages=[
                 {"role": "system", "content": "Based on the analysis, create a response strategy that addresses the customer's needs while maintaining a professional and empathetic tone."},
                 {"role": "user", "content": str(analysis)}
@@ -102,8 +105,8 @@ class CustomerServiceChain:
         Returns:
             The final response to send to the customer
         """
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini-2024-07-18",
+        response = client.chat.completions.create(
+            model="deepseek-chat",
             messages=[
                 {"role": "system", "content": "Write a professional, helpful response to the customer's question. Be concise but thorough."},
                 {"role": "user", "content": f"Question: {customer_question}\nStrategy: {strategy}"}

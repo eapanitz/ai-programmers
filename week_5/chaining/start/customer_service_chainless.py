@@ -11,11 +11,14 @@ Requirements:
 """
 
 import os
-from typing import Dict, List, Optional
-import openai
+from typing import Dict, List
+from openai import OpenAI
 
-# Configure your OpenAI API key (in a real app, use environment variables)
-# openai.api_key = os.environ.get("OPENAI_API_KEY")
+# Initialize DeepSeek client via OpenAI-compatible SDK (uses DEEPSEEK_API_KEY from environment)
+client = OpenAI(
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+    base_url="https://api.deepseek.com",
+)
 
 class CustomerServiceChainless:
     """
@@ -37,8 +40,8 @@ class CustomerServiceChainless:
             A dictionary containing all components of the response
         """
         # Try to do everything in one prompt (this is not the best approach!)
-        response = openai.chat.completions.create(
-            model="gpt-4o-mini-2024-07-18",
+        response = client.chat.completions.create(
+            model="deepseek-chat",
             messages=[
                 {"role": "system", "content": """You are a customer service assistant. For the given customer question:
                 1. Create a short title (max 5 words)
